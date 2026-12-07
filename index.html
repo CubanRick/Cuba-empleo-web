@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuba Empleo | Bolsa de Trabajo y Ofertas en Cuba</title>
+  <meta name="description" content="Cuba Empleo: publica ofertas de trabajo, busca empleo por municipio y categoría en toda Cuba y contacta directo por llamada o WhatsApp." />
+  <meta name="keywords" content="Cuba Empleo, trabajo en Cuba, empleo Cuba, ofertas laborales Cuba, buscar trabajo Cuba" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#1D4F4A" />
+  <meta property="og:title" content="Cuba Empleo — El trabajo en Cuba, dicho claro." />
+  <meta property="og:description" content="Publica y encuentra ofertas de empleo o personal disponible en toda Cuba." />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-accent"></div>
+
+  <!-- Sidebar Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="sideDrawer" class="drawer" aria-label="Menú principal">
+    <div class="drawer-header">
+      <div class="brand-badge">C</div>
+      <div class="drawer-title">Cuba Empleo</div>
+      <div id="drawerUserSubtitle" class="drawer-subtitle">Visitante • Toda Cuba</div>
+    </div>
+
+    <nav class="drawer-nav">
+      <button class="nav-item active" data-section="INICIO">
+        <span class="nav-icon">⌂</span> Inicio
+      </button>
+      <button class="nav-item" data-section="BUSCO_TRABAJO">
+        <span class="nav-icon">💼</span> Busco trabajo
+      </button>
+      <button class="nav-item" data-section="NECESITO_PERSONAL">
+        <span class="nav-icon">🏢</span> Necesito personal
+      </button>
+      <button class="nav-item" data-section="MIS_ANUNCIOS">
+        <span class="nav-icon">🔖</span> Mis anuncios
+      </button>
+      <button class="nav-item" data-section="SEGURIDAD_CUENTA">
+        <span class="nav-icon">🛡️</span> Cuenta y seguridad
+      </button>
+    </nav>
+
+    <div class="drawer-footer">
+      <hr class="divider" />
+      <button id="btnDrawerAuth" class="nav-item danger-text">
+        <span class="nav-icon">↪</span> <span id="btnDrawerAuthLabel">Iniciar sesión / Crear cuenta</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main App Shell -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnOpenMenu" class="icon-btn" aria-label="Abrir menú">☰</button>
+      <div>
+        <h1 id="headerTitle" class="header-title">Inicio</h1>
+        <p id="headerSubtitle" class="header-subtitle">Cuba Empleo • Red laboral en toda Cuba</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnInstallPwa" class="btn-outline small hidden">Instalar app</button>
+      <button id="btnOpenFilters" class="icon-btn primary-text hidden" title="Filtrar anuncios">⚙</button>
+      <button id="btnHeaderAccount" class="btn-pill">Entrar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Vista Inicio -->
+    <section id="sec-INICIO" class="view-section">
+      <p id="welcomeKicker" class="kicker">Cuba Empleo • Toda Cuba</p>
+      <h2 id="welcomeHeading" class="hero-title">El trabajo en Cuba, dicho claro.</h2>
+      <p class="lead-text">
+        Explora ofertas y personas disponibles por provincia, municipio y oficio, o inicia sesión para publicar gratis y recibir llamadas o mensajes directos.
+      </p>
+
+      <div class="cards-grid">
+        <article class="action-card" data-goto="BUSCO_TRABAJO">
+          <div class="action-card-icon">💼</div>
+          <div class="action-card-body">
+            <h3>Busco trabajo (<span id="countBuscando">0</span>)</h3>
+            <p>Trabajadores y técnicos disponibles por oficio, turno o proyecto.</p>
+          </div>
+          <span class="chevron">›</span>
+        </article>
+
+        <article class="action-card" data-goto="NECESITO_PERSONAL">
+          <div class="action-card-icon">🏢</div>
+          <div class="action-card-body">
+            <h3>Necesito personal (<span id="countOfertas">0</span>)</h3>
+            <p>Negocios, mipymes y particulares buscando personal en Cuba.</p>
+          </div>
+          <span class="chevron">›</span>
+        </article>
+      </div>
+
+      <div class="home-cta-row">
+        <button id="btnHomePublish" class="btn-primary full">Publicar nuevo anuncio</button>
+        <button id="btnHomeInstallGuide" class="btn-outline full">Cómo instalar como App en tu móvil</button>
+      </div>
+    </section>
+
+    <!-- Vista Listado (Busco trabajo / Necesito personal) -->
+    <section id="sec-LISTADO" class="view-section hidden">
+      <div class="search-bar-wrap">
+        <input id="inputSearch" type="search" class="input-field" placeholder="Buscar puesto, oficio, municipio o palabra clave..." />
+      </div>
+
+      <div id="activeFiltersBar" class="filters-banner hidden">
+        <span id="activeFiltersText"></span>
+        <button id="btnClearFilters" class="link-danger">Limpiar</button>
+      </div>
+
+      <div id="anunciosList" class="posts-list"></div>
+      <div id="emptyListState" class="empty-state hidden">
+        No hay anuncios que coincidan con esos filtros.
+      </div>
+    </section>
+
+    <!-- Vista Mis Anuncios -->
+    <section id="sec-MIS_ANUNCIOS" class="view-section hidden">
+      <div id="misAnunciosList" class="posts-list"></div>
+      <div id="emptyMyPostsState" class="empty-state hidden">
+        Aún no has publicado ningún anuncio con esta cuenta.
+      </div>
+    </section>
+
+    <!-- Vista Cuenta y Seguridad -->
+    <section id="sec-SEGURIDAD_CUENTA" class="view-section hidden">
+      <div id="accountContent"></div>
+    </section>
+  </main>
+
+  <!-- Floating Publish Button -->
+  <button id="fabPublish" class="fab" aria-label="Publicar anuncio">+ Publicar</button>
+
+  <!-- Modal: Detalle de Anuncio -->
+  <div id="modalDetalle" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div id="detalleBadge" class="modal-kicker"></div>
+      <h3 id="detalleTitulo" class="modal-title"></h3>
+      <div class="detail-meta">
+        <p><strong>Categoría:</strong> <span id="detalleCategoria"></span></p>
+        <p><strong>Ubicación:</strong> <span id="detalleUbicacion"></span></p>
+        <p><strong>Jornada:</strong> <span id="detalleJornada"></span></p>
+        <p><strong>Remuneración:</strong> <span id="detalleSalario" class="primary-text"></span></p>
+        <p><strong>Experiencia:</strong> <span id="detalleExperiencia"></span></p>
+      </div>
+      <hr class="divider" />
+      <p id="detalleDescripcion" class="detail-desc"></p>
+      <hr class="divider" />
+      <p><strong>Contacto:</strong> <span id="detalleContacto"></span></p>
+      <p><strong>Teléfono:</strong> <span id="detalleTelefono" class="deep-text"></span></p>
+
+      <div class="modal-actions wrap">
+        <a id="btnDetalleLlamar" href="#" class="btn-primary">Llamar</a>
+        <a id="btnDetalleWhatsapp" href="#" target="_blank" rel="noopener" class="btn-outline">WhatsApp</a>
+        <button id="btnCerrarDetalle" class="btn-text">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Filtros -->
+  <div id="modalFiltros" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">Filtrar anuncios</h3>
+      <div class="form-stack">
+        <label class="field-label">Provincia
+          <select id="selectFiltroProvincia" class="input-field"></select>
+        </label>
+        <label class="field-label">Municipio
+          <select id="selectFiltroMunicipio" class="input-field"></select>
+        </label>
+        <label class="field-label">Categoría / Oficio
+          <select id="selectFiltroCategoria" class="input-field"></select>
+        </label>
+        <label class="field-label">Modalidad
+          <select id="selectFiltroModalidad" class="input-field"></select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="btnAplicarFiltros" class="btn-primary">Aplicar filtros</button>
+        <button id="btnCerrarFiltros" class="btn-text">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Publicar Anuncio -->
+  <div id="modalPublicar" class="modal-overlay hidden">
+    <div class="modal-card scrollable">
+      <h3 class="modal-title">Nuevo anuncio en Cuba Empleo</h3>
+      <div class="chip-row">
+        <button type="button" id="chipOferta" class="chip active">Necesito personal</button>
+        <button type="button" id="chipBusco" class="chip">Busco trabajo</button>
+      </div>
+      <form id="formPublicar" class="form-stack">
+        <input id="pubTitulo" type="text" class="input-field" placeholder="Puesto u oficio (ej. Dependiente, Mecánico, Albañil)" required />
+        <select id="pubCategoria" class="input-field"></select>
+        <select id="pubProvincia" class="input-field"></select>
+        <select id="pubMunicipio" class="input-field"></select>
+        <select id="pubModalidad" class="input-field"></select>
+        <select id="pubJornada" class="input-field"></select>
+        <input id="pubSalario" type="text" class="input-field" placeholder="Salario o tarifa (ej. 18 000 CUP/mes o A convenir)" />
+        <input id="pubExperiencia" type="text" class="input-field" placeholder="Experiencia requerida u ofrecida" />
+        <input id="pubTelefono" type="tel" class="input-field" placeholder="Teléfono de contacto (ej. +53 5XXXXXXX)" required />
+        <textarea id="pubDescripcion" class="input-field" rows="3" placeholder="Detalles del puesto, horario o habilidades..."></textarea>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Publicar</button>
+          <button type="button" id="btnCerrarPublicar" class="btn-text">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Autenticación -->
+  <div id="modalAuth" class="modal-overlay hidden">
+    <div class="modal-card scrollable">
+      <div class="auth-brand">
+        <div class="brand-badge small">C</div>
+        <span>Cuba Empleo</span>
+      </div>
+      <h3 id="authModalTitle" class="modal-title">Iniciar sesión</h3>
+      <form id="formAuth" class="form-stack">
+        <div id="registerFields" class="form-stack hidden">
+          <input id="authNombre" type="text" class="input-field" placeholder="Nombre completo" />
+          <select id="authProvincia" class="input-field"></select>
+          <select id="authMunicipio" class="input-field"></select>
+        </div>
+        <input id="authCorreo" type="email" class="input-field" placeholder="Correo electrónico" required />
+        <input id="authPassword" type="password" class="input-field" placeholder="Contraseña (mín. 8 caracteres)" required />
+        <p id="authErrorMsg" class="error-text hidden"></p>
+        <button type="submit" id="btnAuthSubmit" class="btn-primary full">Entrar</button>
+      </form>
+      <button type="button" id="btnToggleAuthMode" class="btn-text full">
+        ¿Primera vez en Cuba Empleo? Crea tu cuenta
+      </button>
+      <button type="button" id="btnCloseAuth" class="btn-text full muted">Continuar mirando sin cuenta</button>
+    </div>
+  </div>
+
+  <!-- Modal: Bloqueo PIN -->
+  <div id="modalPinLock" class="modal-overlay hidden">
+    <div class="modal-card center">
+      <div class="lock-icon">🔒</div>
+      <h3 id="pinLockUser" class="modal-title">Cuenta protegida</h3>
+      <p class="lead-text">Ingresa tu PIN de seguridad de 4 dígitos</p>
+      <input id="inputPinUnlock" type="password" maxlength="4" inputmode="numeric" class="input-field center" placeholder="••••" />
+      <p id="pinErrorMsg" class="error-text hidden">PIN incorrecto</p>
+      <div class="modal-actions center">
+        <button id="btnUnlockPin" class="btn-primary">Desbloquear</button>
+        <button id="btnPinLogout" class="btn-text">Cambiar cuenta</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
